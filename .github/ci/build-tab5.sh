@@ -2,6 +2,7 @@
 # Build-only CI helper. Run from platforms/tab5 inside an ESP-IDF environment.
 set -euo pipefail
 
+python -m pip install "idf-component-manager==2.4.2"
 idf.py update-dependencies
 
 # The app embeds the C6 radio image and FATALs at configure time if it is
