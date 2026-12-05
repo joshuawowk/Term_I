@@ -3,7 +3,9 @@
 set -euo pipefail
 
 python -m pip install "idf-component-manager==2.4.2"
-idf.py update-dependencies
+# Fetches managed components; the configure it triggers FATALs on the missing
+# C6 image (created below), so tolerate that failure here.
+idf.py update-dependencies || true
 
 # The app embeds the C6 radio image and FATALs at configure time if it is
 # missing; a compile-only build just needs a placeholder file.
