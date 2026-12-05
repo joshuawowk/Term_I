@@ -35,11 +35,7 @@ jobs:
           # it is missing; a compile-only build just needs a placeholder file.
           # Managed components are fetched first so the placeholder is not
           # clobbered by the component manager.
-          command: |
-            bash -c 'idf.py update-dependencies; \
-              d=managed_components/espressif__esp_hosted/examples/slave/build; \
-              mkdir -p "$d" && head -c 65536 /dev/zero > "$d/network_adapter.bin"; \
-              idf.py -DSPECTRA5_RADIO_CAPTEST=0 -DSPECTRA5_C6_OTA=0 build'
+          command: bash ../../.github/ci/build-tab5.sh
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
