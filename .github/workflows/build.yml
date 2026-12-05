@@ -1,0 +1,49 @@
+name: Build Tab5 firmware
+
+# Build-only: compiles the ESP32-P4 (M5Stack Tab5) app with ESP-IDF 5.4.2 and
+# uploads the binaries as a workflow artifact. No release or publish steps.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-tab5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch dependencies (LVGL, nlohmann/json)
+        run: |
+          python3 fetch_repos.py
+          mkdir -p dependencies/json/nlohmann
+          curl -fsSL -o dependencies/json/nlohmann/json.hpp \
+            https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp
+
+      - name: Build (ESP-IDF 5.4.2, esp32p4)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.4.2
+          target: esp32p4
+          path: platforms/tab5
+          # The P4 app embeds the C6 radio image at configure time and FATALs if
+          # it is missing; a compile-only build just needs a placeholder file.
+          # Managed components are fetched first so the placeholder is not
+          # clobbered by the component manager.
+          command: bash ../../.github/ci/build-tab5.sh
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: term-i-tab5-firmware
+          path: |
+            platforms/tab5/build/*.bin
+            platforms/tab5/build/flash_args
+            platforms/tab5/build/bootloader/bootloader.bin
+            platforms/tab5/build/partition_table/partition-table.bin
+          if-no-files-found: error
