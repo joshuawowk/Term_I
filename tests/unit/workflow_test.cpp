@@ -57,13 +57,14 @@ int main()
     assert(run.status == WorkflowStatus::Completed);
     assert(run.current_step == run.total_steps);
 
-    // The workflow created exactly one session with two observations.
+    // The demo workflow creates one session and no observations (session.create ->
+    // wait -> session.export). Real captures come from the radio tools, not the demo.
     auto listed = sessions.list();
     assert(listed);
     assert(listed.value().size() == 1);
     auto obs = sessions.observations(listed.value()[0].id);
     assert(obs);
-    assert(obs.value().size() == 2);
+    assert(obs.value().size() == 0);
 
     return 0;
 }
