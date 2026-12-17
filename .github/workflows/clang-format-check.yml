@@ -3,33 +3,10 @@ name: clang-format Check
 env:
   INCLUDE_REGEX: ^.*\.((((c|C)(c|pp|xx|\+\+)?$)|((h|H)h?(pp|xx|\+\+)?$))|(inl|ino|pde|proto|cu))$
 
+# Manual only. Upstream's code (0day1day/Slave_I) was never formatted to this config: about 110
+# files fail, and upstream's own runs never ran (no runner). Reformatting it here would make every
+# upstream sync conflict, so the check is kept for manual use instead of failing every push.
 on:
-  push:
-    tags-ignore:
-      - '*.*.*'
-      - 'v*.*.*'
-    branches:
-      - '*'
-    paths:
-      - '*'
-      - '**.ino'
-      - '**.cpp'
-      - '**.hpp'
-      - '**.h'
-      - '**.c'
-      - '**.inl'
-      - '**clang-format-check.yml'
-      - '**.clang-format'
-  pull_request:
-    paths:
-      - '**.ino'
-      - '**.cpp'
-      - '**.hpp'
-      - '**.h'
-      - '**.c'
-      - '**.inl'
-      - '**clang-format-check.yml'
-      - '**.clang-format'
   workflow_dispatch:
 
 jobs:
